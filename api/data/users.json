@@ -1,0 +1,10 @@
+[
+  {
+    "id": "user-1",
+    "name": "Administrador",
+    "email": "admin@example.com",
+    "passwordHash": "$2a$10$5uLBN9bBMglbOi4epmUkTemQWVLS0urdnJtO9G6ERRrsFtd.STwR6",
+    "createdAt": "2024-01-01T00:00:00.000Z"
+  }
+]
+

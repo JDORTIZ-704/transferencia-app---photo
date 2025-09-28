@@ -1,0 +1,107 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-title>Galeria de Fotos</ion-title>
+    <ion-buttons slot="end">
+      <ion-button color="light" (click)="logout()">
+        <ion-icon slot="start" name="log-out-outline"></ion-icon>
+        Salir
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <ion-refresher slot="fixed" (ionRefresh)="loadRemotePhotos($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>Bienvenido</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <ng-container *ngIf="user$ | async as user">
+        <p>{{ user.name }}</p>
+        <p class="muted">{{ user.email }}</p>
+      </ng-container>
+    </ion-card-content>
+  </ion-card>
+
+  <section class="section">
+    <div class="section-header">
+      <h2>Fotos en el dispositivo</h2>
+      <ion-button size="small" (click)="addPhotoToGallery()" [disabled]="isSyncing">
+        <ion-icon slot="start" name="camera"></ion-icon>
+        Capturar
+      </ion-button>
+    </div>
+
+    <ion-text color="medium" *ngIf="localPhotos.length === 0">
+      <p>No hay fotos guardadas por ahora.</p>
+    </ion-text>
+
+    <ion-grid fixed>
+      <ion-row>
+        <ion-col size="12" sizeMd="6" sizeLg="4" *ngFor="let photo of localPhotos; trackBy: trackByLocalPhoto">
+          <ion-card>
+            <img [src]="photo.webviewPath" alt="Foto local" />
+            <ion-card-content>
+              <ion-chip color="success" *ngIf="photo.synced">
+                <ion-icon name="cloud-done-outline"></ion-icon>
+                <ion-label>Sincronizada</ion-label>
+              </ion-chip>
+              <p class="muted">{{ photo.createdAt | date: 'short' }}</p>
+              <ion-button expand="block" fill="outline" size="small" (click)="syncPhoto(photo)" [disabled]="isSyncing">
+                <ion-icon slot="start" name="cloud-upload-outline"></ion-icon>
+                {{ photo.synced ? 'Resincronizar' : 'Sincronizar' }}
+              </ion-button>
+              <ion-button expand="block" color="danger" size="small" (click)="deleteLocalPhoto(photo)">
+                <ion-icon slot="start" name="trash"></ion-icon>
+                Eliminar localmente
+              </ion-button>
+            </ion-card-content>
+          </ion-card>
+        </ion-col>
+      </ion-row>
+    </ion-grid>
+  </section>
+
+  <section class="section">
+    <div class="section-header">
+      <h2>Fotos en el servidor</h2>
+      <ion-spinner *ngIf="isLoadingRemote"></ion-spinner>
+    </div>
+
+    <ion-text color="medium" *ngIf="!isLoadingRemote && remotePhotos.length === 0">
+      <p>No hay fotos sincronizadas en el servidor.</p>
+    </ion-text>
+
+    <ion-grid fixed>
+      <ion-row>
+        <ion-col size="12" sizeMd="6" sizeLg="4" *ngFor="let photo of remotePhotos; trackBy: trackByRemotePhoto">
+          <ion-card>
+            <img
+              *ngIf="photo.dataUrl; else remoteImage"
+              [src]="photo.dataUrl"
+              alt="Foto remota"
+            />
+            <ng-template #remoteImage>
+              <img [src]="photo.imageUrl" alt="Foto remota" />
+            </ng-template>
+            <ion-card-header>
+              <ion-card-title>{{ photo.title }}</ion-card-title>
+              <ion-card-subtitle>{{ photo.createdAt | date: 'short' }}</ion-card-subtitle>
+            </ion-card-header>
+            <ion-card-content>
+              <p>{{ photo.description }}</p>
+              <ion-button expand="block" color="danger" size="small" (click)="removeRemotePhoto(photo)">
+                <ion-icon slot="start" name="trash"></ion-icon>
+                Eliminar del servidor
+              </ion-button>
+            </ion-card-content>
+          </ion-card>
+        </ion-col>
+      </ion-row>
+    </ion-grid>
+  </section>
+</ion-content>

@@ -1,0 +1,9 @@
+export const environment = {
+  production: true,
+  apiBaseUrl: 'http://localhost:3333',
+  autoLogin: {
+    enabled: true,
+    email: 'admin@example.com',
+    password: 'Admin123*'
+  }
+};
